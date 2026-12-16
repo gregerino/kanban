@@ -3,6 +3,8 @@ import { DEFAULT_COLUMNS } from './constants';
 
 const BOARDS_KEY = 'scrumkanban_boards';
 const ACTIVE_KEY = 'scrumkanban_active_board';
+const SYNC_META_KEY = 'scrumkanban_sync_meta';
+const BACKUP_KEY = 'scrumkanban_boards_backup';
 
 const STORY_COLOR_MAP = {
   'bg-indigo-500': '#6366f1', 'bg-emerald-500': '#10b981', 'bg-amber-500': '#f59e0b',
@@ -99,6 +101,19 @@ export function saveBoards(boards) {
 
 export function saveActiveId(id) {
   localStorage.setItem(ACTIVE_KEY, id);
+}
+
+export function loadSyncMeta() {
+  try { return JSON.parse(localStorage.getItem(SYNC_META_KEY)); } catch { return null; }
+}
+
+export function saveSyncMeta(meta) {
+  localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+}
+
+// Safety copy taken before cloud boards replace local ones of unknown origin.
+export function saveBackup(owner, boards) {
+  localStorage.setItem(`${BACKUP_KEY}_${owner}`, JSON.stringify({ savedAt: new Date().toISOString(), boards }));
 }
 
 export function createEmptyBoard(name) {

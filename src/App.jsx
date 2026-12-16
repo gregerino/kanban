@@ -61,7 +61,7 @@ function useIsMobile() {
 
 function AppInner({ gamificationEnabled, onToggleGamification }) {
   const { user, signOut, isConfigured } = useAuth();
-  const { boards, setBoards, activeId, setActiveId, syncing, syncError } = useCloudSync(user);
+  const { boards, setBoards, activeId, setActiveId, syncing, syncError, pendingCount } = useCloudSync(user);
   const [filters, setFilters] = useState({ status: '', priority: '', labels: [] });
   const isMobile = useIsMobile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -522,7 +522,12 @@ function AppInner({ gamificationEnabled, onToggleGamification }) {
               {syncing ? (
                 <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" title="Synkar..." />
               ) : syncError ? (
-                <div className="w-2 h-2 rounded-full bg-red-400" title={`Synkfel: ${syncError}`} />
+                <div role="status" className="flex items-center gap-1.5 text-xs font-medium text-red-600 whitespace-nowrap" title={`Synkfel: ${syncError}${pendingCount ? '\nÄndringarna finns sparade på den här enheten och skickas till molnet när anslutningen fungerar igen.' : ''}`}>
+                  <span className="w-2 h-2 rounded-full bg-red-400" />
+                  {pendingCount ? 'Ej synkat' : 'Synkfel'}
+                </div>
+              ) : pendingCount > 0 ? (
+                <div className="w-2 h-2 rounded-full bg-amber-400" title="Osparade ändringar" />
               ) : (
                 <div className="w-2 h-2 rounded-full bg-green-400" title="Synkad" />
               )}
