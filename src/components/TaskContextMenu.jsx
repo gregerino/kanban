@@ -1,20 +1,23 @@
 import { useState, useEffect, useRef } from 'react';
 import { PRIORITIES, PRIORITY_FLAG_COLORS } from '../utils/constants';
 
-export default function TaskContextMenu({ position, task, allLabels = [], columns = [], boards = [], onDelete, onOpen, onToggleLabel, onMoveToColumn, onMoveToBoard, onSetPriority, onClose }) {
+export default function TaskContextMenu({ position, task, allLabels = [], columns = [], boards = [], stories = [], onDelete, onOpen, onToggleLabel, onMoveToColumn, onMoveToStory, onMoveToBoard, onSetPriority, onClose }) {
   const menuRef = useRef(null);
   const labelBtnRef = useRef(null);
   const moveBtnRef = useRef(null);
   const prioBtnRef = useRef(null);
   const boardBtnRef = useRef(null);
+  const storyBtnRef = useRef(null);
   const [showLabels, setShowLabels] = useState(false);
   const [showMoveMenu, setShowMoveMenu] = useState(false);
   const [showPrio, setShowPrio] = useState(false);
   const [showBoardMenu, setShowBoardMenu] = useState(false);
+  const [showStoryMenu, setShowStoryMenu] = useState(false);
   const labelTimerRef = useRef(null);
   const moveTimerRef = useRef(null);
   const prioTimerRef = useRef(null);
   const boardTimerRef = useRef(null);
+  const storyTimerRef = useRef(null);
 
   useEffect(() => {
     const handleClick = (e) => {
@@ -30,10 +33,11 @@ export default function TaskContextMenu({ position, task, allLabels = [], column
       clearTimeout(moveTimerRef.current);
       clearTimeout(prioTimerRef.current);
       clearTimeout(boardTimerRef.current);
+      clearTimeout(storyTimerRef.current);
     };
   }, [onClose]);
 
-  const closeAll = () => { setShowLabels(false); setShowMoveMenu(false); setShowPrio(false); setShowBoardMenu(false); };
+  const closeAll = () => { setShowLabels(false); setShowMoveMenu(false); setShowPrio(false); setShowBoardMenu(false); setShowStoryMenu(false); };
   const openLabels = () => { clearTimeout(labelTimerRef.current); closeAll(); labelTimerRef.current = setTimeout(() => setShowLabels(true), 250); };
   const closeLabels = () => { clearTimeout(labelTimerRef.current); labelTimerRef.current = setTimeout(() => setShowLabels(false), 150); };
   const openMove = () => { clearTimeout(moveTimerRef.current); closeAll(); moveTimerRef.current = setTimeout(() => setShowMoveMenu(true), 250); };
@@ -42,6 +46,8 @@ export default function TaskContextMenu({ position, task, allLabels = [], column
   const closePrio = () => { clearTimeout(prioTimerRef.current); prioTimerRef.current = setTimeout(() => setShowPrio(false), 150); };
   const openBoard = () => { clearTimeout(boardTimerRef.current); closeAll(); boardTimerRef.current = setTimeout(() => setShowBoardMenu(true), 250); };
   const closeBoard = () => { clearTimeout(boardTimerRef.current); boardTimerRef.current = setTimeout(() => setShowBoardMenu(false), 150); };
+  const openStory = () => { clearTimeout(storyTimerRef.current); closeAll(); storyTimerRef.current = setTimeout(() => setShowStoryMenu(true), 250); };
+  const closeStory = () => { clearTimeout(storyTimerRef.current); storyTimerRef.current = setTimeout(() => setShowStoryMenu(false), 150); };
 
   // Position the main menu, with max height for scrollability
   const [adjustedPos, setAdjustedPos] = useState({ x: position.x + 8, y: position.y - 8 });
@@ -246,6 +252,53 @@ export default function TaskContextMenu({ position, task, allLabels = [], column
             </button>
           ))}
         </div>
+      )}
+
+      {/* Move to story submenu */}
+      {stories.length > 1 && onMoveToStory && (
+        <>
+          <div
+            ref={storyBtnRef}
+            onMouseEnter={openStory}
+            onMouseLeave={closeStory}
+          >
+            <button
+              onClick={() => { const next = !showStoryMenu; closeAll(); setShowStoryMenu(next); }}
+              className="w-full px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+            >
+              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h7"/>
+              </svg>
+              Flytta till story
+              <svg className={`w-3 h-3 text-gray-400 ml-auto transition-transform ${showStoryMenu ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          {showStoryMenu && (
+            <div
+              style={getSubmenuPos(storyBtnRef)}
+              className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 min-w-[160px] max-w-[260px] max-h-[192px] overflow-y-auto"
+              onMouseEnter={() => { clearTimeout(storyTimerRef.current); }}
+              onMouseLeave={closeStory}
+            >
+              {stories.map(s => {
+                const active = task.storyId === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => { onMoveToStory(task.id, s.id); onClose(); }}
+                    title={s.title}
+                    className="w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 flex items-center gap-2"
+                  >
+                    {active && (
+                      <svg className="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"/></svg>
+                    )}
+                    <span className={`text-xs truncate ${active ? 'font-medium text-indigo-600' : 'text-gray-700'}`}>{s.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
       {/* Move to board submenu */}

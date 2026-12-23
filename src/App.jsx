@@ -1202,6 +1202,7 @@ function AppInner({ gamificationEnabled, onToggleGamification }) {
           allLabels={data.labels}
           columns={data.columns}
           boards={boards.filter(b => b.id !== activeId)}
+          stories={data.stories}
           onOpen={setDetailTask}
           onDelete={deleteTask}
           onMoveToBoard={(taskId, targetBoardId) => {
@@ -1220,6 +1221,16 @@ function AppInner({ gamificationEnabled, onToggleGamification }) {
               tasks: [...b.tasks, { ...task, storyId: targetStory.id, status: targetCol }],
             } : b));
             showToast(`Flyttade "${task.title}" till ${targetBoard.name}`);
+          }}
+          onMoveToStory={(taskId, storyId) => {
+            const task = data.tasks.find(t => t.id === taskId);
+            const story = data.stories.find(s => s.id === storyId);
+            if (!task || !story || task.storyId === storyId) return;
+            updateBoard(d => ({
+              ...d,
+              tasks: d.tasks.map(t => t.id === taskId ? { ...t, storyId } : t),
+            }));
+            showToast(`Flyttade "${task.title}" till ${story.title}`);
           }}
           onToggleLabel={(taskId, labelId) => {
             updateBoard(d => ({
